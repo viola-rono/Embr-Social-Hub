@@ -11,6 +11,27 @@ env = { "CI" = "true" }
 [workflows]
 runButton = "Project"
 
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "embr"
+
+[[workflows.workflow]]
+name = "embr"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "PORT=20236 BASE_PATH=/ pnpm --filter @workspace/embr run dev"
+waitForPort = 20236
+
 [agent]
 stack = "PNPM_WORKSPACE"
 expertMode = true
@@ -18,3 +39,9 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+VITE_SUPABASE_URL = "https://rrjjmdlnuugyibzllbqk.supabase.co"
+VITE_SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJyamptZGxudXVneWliemxsYnFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMjQ3OTUsImV4cCI6MjA5NTgwMDc5NX0.m_lArhcbeEc3CI_rgeDULAjhmEIfZDhzpRTr2LTFxBA"
