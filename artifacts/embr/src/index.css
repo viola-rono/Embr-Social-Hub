@@ -181,3 +181,7 @@
 
 /* smooth transitions */
 * { -webkit-tap-highlight-color: transparent; }
+
+/* hide scrollbar but keep scroll */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

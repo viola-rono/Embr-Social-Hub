@@ -369,3 +369,12 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER post_views_count_trigger AFTER INSERT ON post_views FOR EACH ROW EXECUTE FUNCTION update_post_views_count();
+
+-- ============================================================
+-- REALTIME (required for live push notifications)
+-- Enable Realtime publication on the notifications table so
+-- Supabase broadcasts INSERT events to connected clients.
+-- ============================================================
+ALTER PUBLICATION supabase_realtime ADD TABLE notifications;
+ALTER PUBLICATION supabase_realtime ADD TABLE messages;
+ALTER PUBLICATION supabase_realtime ADD TABLE conversations;

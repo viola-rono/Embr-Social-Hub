@@ -2,6 +2,7 @@ import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wo
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { NotificationsProvider } from "@/contexts/NotificationsContext";
 import WelcomePage from "@/pages/WelcomePage";
 import AboutPage from "@/pages/AboutPage";
 import LoginPage from "@/pages/auth/LoginPage";
@@ -27,14 +28,22 @@ const queryClient = new QueryClient({
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="embr-gradient w-10 h-10 rounded-full animate-pulse" /></div>;
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="embr-gradient w-10 h-10 rounded-full animate-pulse" />
+    </div>
+  );
   if (!user) return <Redirect to="/welcome" />;
   return <Component />;
 }
 
 function PublicOnlyRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="embr-gradient w-10 h-10 rounded-full animate-pulse" /></div>;
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="embr-gradient w-10 h-10 rounded-full animate-pulse" />
+    </div>
+  );
   if (user) return <Redirect to="/" />;
   return <Component />;
 }
@@ -63,14 +72,22 @@ function Router() {
   );
 }
 
+function AppInner() {
+  return (
+    <NotificationsProvider>
+      <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+        <Router />
+      </WouterRouter>
+      <Toaster richColors position="top-center" />
+    </NotificationsProvider>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster richColors position="top-center" />
+        <AppInner />
       </AuthProvider>
     </QueryClientProvider>
   );
