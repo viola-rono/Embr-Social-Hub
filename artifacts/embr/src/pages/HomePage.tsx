@@ -147,7 +147,13 @@ export default function HomePage() {
       <div className="px-3">
         {loading && posts.length === 0
           ? Array.from({ length: 3 }).map((_, i) => <PostSkeleton key={i} />)
-          : posts.map(post => <PostCard key={post.id} post={post} />)
+          : posts.map(post => (
+              <PostCard
+                key={post.id}
+                post={post}
+                onDelete={id => setPosts(prev => prev.filter(p => p.id !== id))}
+              />
+            ))
         }
         {posts.length === 0 && !loading && (
           <div className="text-center py-16 text-muted-foreground">

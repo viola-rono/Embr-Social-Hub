@@ -132,7 +132,14 @@ export default function PostDetailPage() {
         <h2 className="text-white font-bold text-lg">Post</h2>
       </div>
 
-      {post && <div className="px-3 pt-3"><PostCard post={post} /></div>}
+      {post && (
+        <div className="px-3 pt-3">
+          <PostCard
+            post={post}
+            onDelete={() => navigate("/")}
+          />
+        </div>
+      )}
 
       {/* Comments */}
       <div className="flex-1 px-3">

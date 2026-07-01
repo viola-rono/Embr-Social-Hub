@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS posts (
   theme TEXT,
   theme_color TEXT,
   visibility TEXT DEFAULT 'public' CHECK (visibility IN ('public', 'followers', 'private')),
+  privacy TEXT DEFAULT 'public' CHECK (privacy IN ('public', 'friends', 'private')),
+  is_archived BOOLEAN DEFAULT FALSE,
   likes_count INTEGER DEFAULT 0,
   comments_count INTEGER DEFAULT 0,
   views_count INTEGER DEFAULT 0,
@@ -49,6 +51,38 @@ CREATE TABLE IF NOT EXISTS posts (
   original_post_id UUID REFERENCES posts(id),
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- REPORTS
+CREATE TABLE IF NOT EXISTS reports (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  reporter_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  post_id UUID REFERENCES posts(id) ON DELETE CASCADE,
+  comment_id UUID REFERENCES comments(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  reason TEXT NOT NULL,
+  note TEXT,
+  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'reviewed', 'dismissed')),
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- BLOCKED USERS
+CREATE TABLE IF NOT EXISTS blocked_users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  blocker_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  blocked_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (blocker_id, blocked_id)
+);
+
+-- RLS for reports and blocked_users
+ALTER TABLE reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE blocked_users ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can insert own reports" ON reports FOR INSERT WITH CHECK (auth.uid() = reporter_id);
+CREATE POLICY "Users can read own reports" ON reports FOR SELECT USING (auth.uid() = reporter_id);
+
+CREATE POLICY "Users can manage own blocks" ON blocked_users FOR ALL USING (auth.uid() = blocker_id);
+CREATE POLICY "Users can see if they're blocked" ON blocked_users FOR SELECT USING (auth.uid() = blocked_id);
 
 -- POST LIKES
 CREATE TABLE IF NOT EXISTS post_likes (
