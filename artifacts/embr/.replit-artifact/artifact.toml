@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "embr"
+version = "1.0.0"
+id = "artifacts/embr"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20236
+
+[services.development]
+run = "pnpm --filter @workspace/embr run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/embr", "run", "build" ]
+publicDir = "artifacts/embr/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20236"
+BASE_PATH = "/"
